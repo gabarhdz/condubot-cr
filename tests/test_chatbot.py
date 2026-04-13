@@ -1,6 +1,7 @@
 import unittest
 
 from app.chatbot import ConduBotCR
+from app.matcher import normalize_text, tokenize_text
 
 
 class ConduBotTests(unittest.TestCase):
@@ -13,6 +14,18 @@ class ConduBotTests(unittest.TestCase):
     def test_pattern_match_with_accents(self):
         response = self.bot.reply("¿Qué significa ALTO?")
         self.assertIn("detener completamente", response)
+
+    def test_tokenize_question_removes_noise_words(self):
+        tokens = tokenize_text("¿Qué es un paso peatonal?")
+        self.assertEqual(tokens, ["paso", "peatonal"])
+
+    def test_question_style_match_for_crosswalk(self):
+        response = self.bot.reply("¿Qué es un paso peatonal?")
+        self.assertIn("peatones siempre tienen prioridad", response)
+
+    def test_normalization_removes_punctuation(self):
+        normalized = normalize_text("¿Qué es un PASO peatonal?")
+        self.assertEqual(normalized, "que es un paso peatonal")
 
     def test_fallback(self):
         response = self.bot.reply("explicame sobre semaforos inteligentes")
